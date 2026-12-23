@@ -40,7 +40,7 @@ export class IntermediateModelBuilder {
     return {
       version: 2,
       flowApiName,
-      label: flowLabel,
+      label: startMetadata.flowLabel ?? flowLabel,
       flowKind,
       processType: flowKind,
       apiVersion: options.apiVersion || startMetadata.apiVersion || DEFAULT_API_VERSION,
@@ -126,10 +126,20 @@ export class IntermediateModelBuilder {
   }
 
   private createDecisionElement(base: any, metadata: ExtractedMetadata, edgeMap: Map<string, MermaidEdge[]>): DecisionElement {
+    const outcomes = this.buildOutcomes(edgeMap.get(base.id) || []);
+    const labels: { name: string; label: string }[] = metadata.properties.outcomeLabels || [];
+    for (const ruleLabel of labels) {
+      const matches = outcomes.filter(
+        (outcome) => !outcome.isDefault && outcome.name === ruleLabel.name,
+      );
+      if (matches.length !== 1)
+        throw new Error(`Outcome label must identify one named rule: ${ruleLabel.name}`);
+      if (ruleLabel.label !== ruleLabel.name) matches[0].label = ruleLabel.label;
+    }
     return {
       ...base,
       type: 'Decision',
-      outcomes: this.buildOutcomes(edgeMap.get(base.id) || []),
+      outcomes,
       conditionLogic: metadata.properties.conditionLogic,
     };
   }

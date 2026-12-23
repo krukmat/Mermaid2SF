@@ -1,4 +1,3 @@
-import { orderedDecisionOutcomes } from '../../../utils/decision-order';
 import { DecisionElement, parseConditionExpression } from '../../../types/flow-dsl';
 import { serializeFlowValueXml } from '../../../types/flow-value';
 import { ElementStrategy, XMLGeneratorContext } from './element-strategy';
@@ -13,13 +12,14 @@ export class DecisionStrategy implements ElementStrategy<DecisionElement> {
     lines.push('        <locationX>0</locationX>');
     lines.push('        <locationY>0</locationY>');
 
-    for (const outcome of orderedDecisionOutcomes(element.outcomes)) {
-      if (outcome.isDefault) {
-        lines.push(...context.generateConnectorLines(outcome.next, 8, 'defaultConnector'));
-        lines.push(`        <defaultConnectorLabel>${context.escapeXml(outcome.name)}</defaultConnectorLabel>`);
-        continue;
-      }
-
+    // The fallback is a distinct XML property, not one of the ordered rules.
+    for (const outcome of element.outcomes.filter((item) => item.isDefault)) {
+      lines.push(...context.generateConnectorLines(outcome.next, 8, 'defaultConnector'));
+      lines.push(
+        `        <defaultConnectorLabel>${context.escapeXml(outcome.name)}</defaultConnectorLabel>`,
+      );
+    }
+    for (const outcome of element.outcomes.filter((item) => !item.isDefault)) {
       const legacyCondition = outcome.condition ? parseConditionExpression(outcome.condition) : undefined;
       const conditions = outcome.conditions || (legacyCondition ? [legacyCondition] : []);
       lines.push('        <rules>');
@@ -35,7 +35,7 @@ export class DecisionStrategy implements ElementStrategy<DecisionElement> {
         lines.push('            </conditions>');
       }
       lines.push(...context.generateConnectorLines(outcome.next, 12));
-      lines.push(`            <label>${context.escapeXml(outcome.name)}</label>`);
+      lines.push(`            <label>${context.escapeXml(outcome.label ?? outcome.name)}</label>`);
       lines.push('        </rules>');
     }
 

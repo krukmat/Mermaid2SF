@@ -133,9 +133,11 @@ function parseConditions(rule: XmlNode): FlowCondition[] {
 function parseDecisionOutcomes(node: XmlNode): DecisionOutcome[] {
   const outcomes: DecisionOutcome[] = xmlChildren(node, 'rules').map((rule) => {
     const name = xmlChildText(rule, 'name') || xmlChildText(rule, 'label') || 'Outcome';
+    const label = xmlChildText(rule, 'label');
     const conditions = parseConditions(rule);
     return {
       name,
+      ...(label !== undefined && label !== name ? { label } : {}),
       next: terminalTarget(connectorTarget(rule)),
       conditions: conditions.length > 0 ? conditions : undefined,
       conditionLogic: xmlChildText(rule, 'conditionLogic') || undefined,

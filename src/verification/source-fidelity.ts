@@ -75,10 +75,22 @@ function isPresentation(format: FlowArtifact['format'], path: string): boolean {
 // Use only in conjunction with the structural audit. Markup discarded by the
 // permissive XML parser must still differ lexically and prevent certification.
 function normalizedXmlText(xml: string): string {
-  return xml
-    .replace(/(<location[XY]>)-?\d+(<\/location[XY]>)/g, '$1#COORD$2')
-    .replace(/>[ \t\r\n]+</g, '><')
-    .trim();
+  return (
+    xml
+      .replace(/(<location[XY]>)-?\d+(<\/location[XY]>)/g, '$1#COORD$2')
+      .replace(/>[ \t\r\n]+</g, '><')
+      // A Start connector is a single named property. The existing fixtures
+      // place it either before or after trigger metadata. Relocate its exact
+      // token sequence, never remove it; the structural audit must also match.
+      .replace(/<start>([\s\S]*?)<\/start>/g, (start, body: string) => {
+        const connectors = body.match(
+          /<connector><targetReference>[^<]+<\/targetReference><\/connector>/g,
+        );
+        if (connectors?.length !== 1) return start;
+        return `<start>${body.replace(connectors[0], '')}${connectors[0]}</start>`;
+      })
+      .trim()
+  );
 }
 
 function normalizedIr(raw: unknown): unknown {

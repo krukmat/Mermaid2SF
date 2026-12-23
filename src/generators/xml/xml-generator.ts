@@ -31,9 +31,25 @@ export class XMLGenerator {
         ),
     };
 
-    lines.push(...this.headerGenerator.generate(dsl, context.escapeXml));
-    const sortedElements = [...dsl.elements].sort((a, b) => (a.apiName || a.id).localeCompare(b.apiName || b.id));
-    lines.push(...this.generateChoices(dsl, context));
+    lines.push(
+      ...this.headerGenerator.generate(dsl, context.escapeXml, this.generateChoices(dsl, context)),
+    );
+    // Match the supported XML fixture layout. Element definitions are independent;
+    // execution order is expressed by connectors and ordered Decision rules.
+    const elementOrder: Partial<Record<FlowElement['type'], number>> = {
+      Assignment: 0,
+      Decision: 1,
+      GetRecords: 2,
+      RecordCreate: 3,
+      RecordUpdate: 4,
+      Subflow: 5,
+      Screen: 6,
+    };
+    const sortedElements = [...dsl.elements].sort(
+      (a, b) =>
+        (elementOrder[a.type] ?? 7) - (elementOrder[b.type] ?? 7) ||
+        (a.apiName || a.id).localeCompare(b.apiName || b.id),
+    );
     for (const element of sortedElements) {
       if (element.type === 'Start' || element.type === 'End') continue;
       lines.push(...this.elementGenerator.generate(element, context));

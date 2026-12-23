@@ -41,8 +41,8 @@ The guarantee is semantic rather than byte-for-byte XML identity. Formatting, XM
 - Start and terminal paths.
 - Explicit Flow variables and typed values.
 - Assignment.
-- Decision with one structured condition per non-default outcome plus a default outcome.
-- Get Records with basic queried fields, sorting, and `EqualTo` filters.
+- Decision with one structured condition per non-default outcome plus a default outcome; named rule API names and distinct display labels are preserved.
+- Get Records with basic queried fields (including their source order), sorting, and `EqualTo` filters.
 - Create Records with explicit object and field assignments.
 - Update Records with explicit object, field assignments, `EqualTo` filters, and filter logic preservation.
 - Basic Subflow input/output mappings.

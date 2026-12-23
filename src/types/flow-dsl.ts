@@ -69,6 +69,8 @@ export interface DecisionElement extends BaseElement {
 }
 export interface DecisionOutcome {
   name: string;
+  /** Optional display label for a named rule, distinct from its API name. */
+  label?: string;
   /** v1 compatibility input; v2 uses `conditions`. */
   condition?: string;
   conditions?: FlowCondition[];

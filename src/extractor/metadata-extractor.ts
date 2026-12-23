@@ -95,6 +95,7 @@ export class MetadataExtractor {
 
   private extractStartProperties(label: string): Record<string, any> {
     let flowKind: 'Screen' | 'Autolaunched' | 'RecordTriggered' | 'ScheduleTriggered' | 'PlatformEventTriggered' | undefined;
+    let flowLabel: string | undefined;
     let apiVersion: string | undefined;
     let status: 'Draft' | 'Active' | 'Obsolete' | undefined;
     let object = '';
@@ -111,6 +112,12 @@ export class MetadataExtractor {
     const choices: any[] = [];
 
     for (const line of this.lines(label).slice(1)) {
+      const explicitLabel = line.match(/^flow-label:\s*(.*)$/i);
+      if (explicitLabel) {
+        if (flowLabel !== undefined) throw new Error('Duplicate flow label');
+        flowLabel = decodeURIComponent(explicitLabel[1]);
+        continue;
+      }
       const flow = line.match(/^flow:\s*(.+)$/i)?.[1]?.toLowerCase();
       if (flow === 'screen') flowKind = 'Screen';
       if (flow === 'autolaunched' || flow === 'auto-launched') flowKind = 'Autolaunched';
@@ -201,7 +208,17 @@ export class MetadataExtractor {
     const platformEvent = flowKind === 'PlatformEventTriggered' || platformEventApiName
       ? { eventApiName: platformEventApiName || object || '' }
       : undefined;
-    return { flowKind, apiVersion, status, trigger, schedule, platformEvent, variables, choices };
+    return {
+      flowKind,
+      ...(flowLabel !== undefined ? { flowLabel } : {}),
+      apiVersion,
+      status,
+      trigger,
+      schedule,
+      platformEvent,
+      variables,
+      choices,
+    };
   }
 
   private extractAssignmentProperties(label: string): Record<string, any> {
@@ -216,13 +233,22 @@ export class MetadataExtractor {
   private extractDecisionProperties(label: string): Record<string, any> {
     const conditions: string[] = [];
     let conditionLogic: string | undefined;
+    const outcomeLabels: { name: string; label: string }[] = [];
     for (const line of this.lines(label)) {
+      const outcomeLabel = line.match(/^outcome-label:\s*([^\s=]+)\s*=\s*(.*)$/i);
+      if (outcomeLabel) {
+        const name = decodeURIComponent(outcomeLabel[1]);
+        if (outcomeLabels.some((item) => item.name === name))
+          throw new Error(`Duplicate outcome label: ${name}`);
+        outcomeLabels.push({ name, label: decodeURIComponent(outcomeLabel[2]) });
+        continue;
+      }
       const match = line.match(/condition:\s*(.+)/i);
       if (match) conditions.push(match[1].trim());
       const logic = line.match(/^conditionLogic:\s*(.+)$/i);
       if (logic) conditionLogic = logic[1].trim();
     }
-    return { conditions, conditionLogic };
+    return { conditions, conditionLogic, ...(outcomeLabels.length ? { outcomeLabels } : {}) };
   }
 
   private extractScreenProperties(label: string): Record<string, any> {

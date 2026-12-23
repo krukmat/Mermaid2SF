@@ -93,6 +93,9 @@ export class MermaidGenerator {
         const kind = resolveFlowKind(dsl);
         const kindName = kind === 'RecordTriggered' ? 'record-triggered' : kind === 'ScheduleTriggered' ? 'schedule-triggered' : kind === 'PlatformEventTriggered' ? 'platform-event-triggered' : kind.toLowerCase();
         lines.push(`flow: ${kindName}`);
+        if (dsl.label !== dsl.flowApiName.replace(/_/g, ' ')) {
+          lines.push(`flow-label: ${encodeURIComponent(dsl.label)}`);
+        }
         if (dsl.apiVersion) lines.push(`api-version: ${dsl.apiVersion}`);
         if (dsl.status) lines.push(`status: ${dsl.status.toLowerCase()}`);
         if (kind === 'RecordTriggered' && dsl.trigger) {
@@ -154,6 +157,13 @@ export class MermaidGenerator {
         break;
       case 'Decision':
         if (element.conditionLogic) lines.push(`conditionLogic: ${element.conditionLogic}`);
+        for (const outcome of orderedDecisionOutcomes(element.outcomes)) {
+          if (!outcome.isDefault && outcome.label !== undefined && outcome.label !== outcome.name) {
+            lines.push(
+              `outcome-label: ${encodeURIComponent(outcome.name)} = ${encodeURIComponent(outcome.label)}`,
+            );
+          }
+        }
         break;
       case 'Screen':
         if (element.allowBack !== undefined) lines.push(`allow-back: ${element.allowBack}`);
@@ -205,7 +215,7 @@ export class MermaidGenerator {
         for (const filter of element.filters || []) {
           lines.push(this.renderFilter(filter.field, filter.operator, filter.value, element.id));
         }
-        for (const field of [...(element.fields || [])].sort()) lines.push(`field: ${field}`);
+        for (const field of element.fields || []) lines.push(`field: ${field}`);
         if (element.sortField) {
           lines.push(`sort: ${element.sortField} ${element.sortDirection === 'Descending' ? 'desc' : 'asc'}`);
         }

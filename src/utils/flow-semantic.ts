@@ -65,6 +65,7 @@ function elementSnapshot(
           const conditions = outcome.conditions || [];
           return {
             name: outcome.name,
+            label: outcome.isDefault ? outcome.name : (outcome.label ?? outcome.name),
             isDefault: Boolean(outcome.isDefault),
             next: stableNext(outcome.next, terminalIds, apiNames),
             conditionLogic: logicForConditions(
