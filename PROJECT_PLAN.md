@@ -117,7 +117,11 @@ Mermaid2SF owns the independent, consumer-neutral FlowIR verification and compar
 
 ### M6-P4 — Source fidelity for the supported fixtures — review
 
-The seven rich source fixtures now meet complete reconstruction fidelity within scope and compare equivalent to their canonical Mermaid representations. Decision rule labels, queried field order, custom Flow labels, and supported XML serialization are preserved. Validation is direct and static; the existing deployment proof scope is unchanged. P5 formulas and P6 loops/fault paths remain proposed.
+The seven rich source fixtures now meet complete reconstruction fidelity within scope and compare equivalent to their canonical Mermaid representations. Decision rule labels, queried field order, custom Flow labels, and supported XML serialization are preserved. Validation is direct and static; the existing deployment proof scope is unchanged. P6 loops/fault paths remain proposed.
+
+### M6-P5 — Formula resources — review
+
+The approved static formula scope is implemented: names, result data types, opaque expression text, optional decimal scale, and resource references are preserved and compared across XML, FlowIR and Mermaid. Local verification only; no formula execution or new Salesforce org claim.
 
 ## Release definition
 

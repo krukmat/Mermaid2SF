@@ -199,7 +199,7 @@ describe('standalone semantic comparison', () => {
       ...original,
       content: original.content.replace(
         '</Flow>',
-        '<formulas><name>Test</name><dataType>Number</dataType><expression>1</expression></formulas></Flow>',
+        '<constants><name>Test</name><dataType>Number</dataType><value><numberValue>1</numberValue></value></constants></Flow>',
       ),
     };
     const report = compareFlowArtifacts(extra, original);

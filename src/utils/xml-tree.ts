@@ -6,12 +6,33 @@ export interface XmlNode {
 }
 
 function decodeXml(value: string): string {
-  return value
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&');
+  const named: Record<string, string> = {
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    amp: '&',
+  };
+  // Decode each XML entity once. In particular, &amp;#10; is literal text.
+  return value.replace(
+    /&(lt|gt|quot|apos|amp|#(?:x[0-9A-Fa-f]+|[0-9]+));/g,
+    (_, entity: string) => {
+      if (!entity.startsWith('#')) return named[entity];
+      const code = entity.startsWith('#x')
+        ? Number.parseInt(entity.slice(2), 16)
+        : Number.parseInt(entity.slice(1), 10);
+      if (
+        code !== 9 &&
+        code !== 10 &&
+        code !== 13 &&
+        !(code >= 0x20 && code <= 0xd7ff) &&
+        !(code >= 0xe000 && code <= 0xfffd) &&
+        !(code >= 0x10000 && code <= 0x10ffff)
+      )
+        throw new Error('Malformed XML: invalid character reference');
+      return String.fromCodePoint(code);
+    },
+  );
 }
 
 function findTagEnd(xml: string, start: number): number {

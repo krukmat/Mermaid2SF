@@ -6,6 +6,7 @@ export class HeaderGenerator {
     dsl: FlowDSL,
     escapeXml: (text: string) => string,
     choiceLines: string[] = [],
+    formulaLines: string[] = [],
   ): string[] {
     const processType = toSalesforceProcessType(resolveFlowKind(dsl));
     return [
@@ -14,6 +15,7 @@ export class HeaderGenerator {
       `    <apiVersion>${dsl.apiVersion || DEFAULT_API_VERSION}</apiVersion>`,
       ...choiceLines,
       '    <environments>Default</environments>',
+      ...formulaLines,
       `    <interviewLabel>${escapeXml(dsl.label)} {!$Flow.CurrentDateTime}</interviewLabel>`,
       `    <label>${escapeXml(dsl.label)}</label>`,
       `    <processType>${processType}</processType>`,

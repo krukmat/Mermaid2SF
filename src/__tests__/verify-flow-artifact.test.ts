@@ -64,19 +64,19 @@ describe('standalone source verification contract', () => {
     },
   );
 
-  it('distinguishes model validation from source loss, without exposing formula text', () => {
+  it('distinguishes model validation from source loss, without exposing constant values', () => {
     const source = artifact(
       'salesforce_flow_xml',
       xml.replace(
         '</Flow>',
-        '<formulas><name>Test</name><dataType>Number</dataType><expression>987654321</expression></formulas></Flow>',
+        '<constants><name>Test</name><dataType>Number</dataType><value><numberValue>987654321</numberValue></value></constants></Flow>',
       ),
     );
     const report = verifyFlowArtifact(source);
     expect(report.validity.status).toBe('valid');
     expect(report.fidelity.status).toBe('partial');
     expect(report.fidelity.evidence).not.toContain('xml_reconstruction_exact');
-    checkDiagnostic(report, 'M2SF-FIDELITY-DISCREPANCY', '/Flow/formulas[1]');
+    checkDiagnostic(report, 'M2SF-FIDELITY-DISCREPANCY', '/Flow/constants[1]');
     expect(JSON.stringify(report.diagnostics)).not.toContain('987654321');
     expect(verifyArtifactWithModel(source).model).toEqual(
       verifyArtifactWithModel(artifact('salesforce_flow_xml', xml)).model,

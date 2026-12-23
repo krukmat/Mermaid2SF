@@ -58,7 +58,7 @@ The following are not covered by the Autolaunched bidirectional guarantee yet:
 - advanced Record Create output/store metadata,
 - Loop, Wait, and Fault-path fidelity,
 - Apex Actions and HTTP Callouts,
-- formulas, constants, collection processors, transforms, and other Salesforce Flow metadata outside the documented FlowIR contracts,
+- formula metadata outside the P5 resource subset below, constants, collection processors, transforms, and other Salesforce Flow metadata outside the documented FlowIR contracts,
 - full layout/visual fidelity as a deployment guarantee,
 - Salesforce-org acceptance beyond the explicitly validated Wave 1 Autolaunched fixture and supported subset.
 
@@ -147,7 +147,7 @@ Wave 2B does not claim:
 
 - Loop round-trip fidelity,
 - Before Delete,
-- formula resources or custom validation-error features not represented by FlowIR,
+- formula metadata outside the P5 resource subset or custom validation-error features not represented by FlowIR,
 - non-`EqualTo` canonical Mermaid filters,
 - every Salesforce Before Save metadata feature.
 
@@ -506,3 +506,12 @@ Wave 6 was additionally verified on 2026-09-19 with Salesforce Metadata API v67.
 Static choices and one-condition visibility are separately proven by the rich Wave 6 semantic round-trip fixture.
 
 These external gates prove Salesforce acceptance for the canonical Wave 1, Wave 2A, Wave 2B, Wave 3, Wave 4, Wave 5 and Wave 6 validation fixtures. Their richer documented subsets are separately proven by semantic round-trip tests. They do not extend the guarantee to unsupported Flow families or metadata outside the documented subsets.
+
+## P5 — Static formula resource fidelity
+
+- Supported: formula name, optional result data type, exact decoded expression text, and optional decimal scale for Number/Currency. Omitted type is retained; its Salesforce default is Number. Independent resource order is ignored for semantic comparison, while source order is preserved in XML and Mermaid reconstruction.
+- Formula references can be used by existing supported elements. Duplicate resource names, malformed resource metadata and unsupported types are rejected.
+- Expressions are opaque; there is no expression parser/evaluator, function validation, runtime type checking, org deployment gate, or support for inline/trigger formulas and inherited extra metadata.
+- Local proof: [formula fixture](test/fixtures/formulas/Formula_Rich.flow-meta.xml) plus XML/FlowIR/Mermaid round-trip and comparison regressions. Salesforce deployment proof is not extended by this change.
+
+Reference: [Salesforce Metadata API — FlowFormula](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-flow.html).

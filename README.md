@@ -462,6 +462,25 @@ Comparison reports paths of added, removed and changed semantic properties. Inde
 
 Malformed command-line options are handled separately by Commander. No Salesforce credentials, runtime, orchestrator, CI service, or external consumer are needed for these static checks.
 
+### Formula resources (P5)
+
+Formula resources are preserved in XML, FlowIR v2 JSON and canonical Mermaid as opaque expression text, including optional return type and decimal scale. In a Mermaid Start node, use:
+
+```text
+formula: Score Number scale=2 = 1%20%2B%202
+formula: DefaultNumber - = 1%20%2B%202
+```
+
+The expression is URI-component encoded, preserving spaces, newlines, quotes, delimiters and special characters without interpreting the formula. `-` preserves an omitted data type (Salesforce defaults it to Number). Formula names can be referenced by existing FlowIR reference values, for example `ref:Score` in an Assignment. Comparisons use formula names, and report added, removed or altered expressions, result types and scale.
+
+Run the included formula fixture:
+
+```bash
+node dist/cli/index.js verify --input test/fixtures/formulas/Formula_Rich.flow-meta.xml --json
+```
+
+Only formula resource metadata is supported; inherited extra metadata (for example a description), inline/trigger formulas and other unmodeled properties remain outside this fidelity subset. The verifier checks resource structure, not formula syntax, result types at runtime, function availability or Salesforce deployment. Noncanonical XML encodings or ordering may still make source verification inconclusive.
+
 ## Current boundaries
 
 The following remain outside the guaranteed round-trip contract:

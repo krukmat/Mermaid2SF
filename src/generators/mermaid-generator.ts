@@ -145,6 +145,12 @@ export class MermaidGenerator {
           ].filter(Boolean);
           lines.push(`variable: ${variable.name} ${variable.dataType}${flags.length ? ` ${flags.join(' ')}` : ''}`);
         }
+        for (const formula of dsl.formulas || []) {
+          const scale = formula.scale === undefined ? '' : ` scale=${formula.scale}`;
+          lines.push(
+            `formula: ${formula.name} ${formula.dataType ?? '-'}${scale} = ${encodeURIComponent(formula.expression)}`,
+          );
+        }
         for (const choice of dsl.choices || []) {
           lines.push(`choice: ${choice.name} (${choice.dataType}) = ${this.renderValue(choice.value)} | ${choice.label}`);
         }

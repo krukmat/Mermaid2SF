@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <environments>Default</environments>
+    <formulas>
+        <name>Score</name>
+        <dataType>Number</dataType>
+        <expression>IF({!Amount} &gt; 1000, {!Amount} * 0.1, 0)</expression>
+        <scale>2</scale>
+    </formulas>
+    <formulas>
+        <name>Classification</name>
+        <dataType>String</dataType>
+        <expression> IF({!Score} &gt; 100,
+  &quot;High &amp; priority | [A]&quot;, &quot;Low &lt; 100&quot;) </expression>
+    </formulas>
+    <formulas>
+        <name>DefaultNumber</name>
+        <expression>1 + 2</expression>
+    </formulas>
+    <interviewLabel>Formula Rich {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Formula Rich</label>
+    <processType>AutoLaunchedFlow</processType>
+    <assignments>
+        <name>Set_Total</name>
+        <label>Set Total</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Result</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Score</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_Total</targetReference>
+        </connector>
+    </start>
+    <variables>
+        <name>Amount</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>Result</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <status>Draft</status>
+</Flow>

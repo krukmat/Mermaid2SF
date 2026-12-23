@@ -33,7 +33,7 @@ writeFileSync(
   incomplete,
   xml.replace(
     '</Flow>',
-    '<formulas><name>Test</name><dataType>Number</dataType><expression>1</expression></formulas></Flow>',
+    '<constants><name>Test</name><dataType>Number</dataType><value><numberValue>1</numberValue></value></constants></Flow>',
   ),
 );
 
@@ -75,7 +75,7 @@ describe('verification CLI', () => {
     const partial = run('verify', ['--input', incomplete]);
     expect(partial.exitCode).toBe(2);
     expect(partial.stdout).toContain('fidelity=partial');
-    expect(partial.stdout).toContain('/Flow/formulas[1]');
+    expect(partial.stdout).toContain('/Flow/constants[1]');
   });
 
   it('compare returns 0 for equivalent, 1 for differences, 2 for inconclusive', () => {

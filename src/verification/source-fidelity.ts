@@ -100,6 +100,7 @@ function normalizedIr(raw: unknown): unknown {
     ['elements', 'id'],
     ['variables', 'name'],
     ['choices', 'name'],
+    ['formulas', 'name'],
   ]) {
     const items = result[collection];
     if (

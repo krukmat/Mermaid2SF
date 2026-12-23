@@ -49,7 +49,7 @@ function compareValues(
   if (
     Array.isArray(before) &&
     Array.isArray(after) &&
-    ['/elements', '/variables', '/choices'].includes(path)
+    ['/elements', '/variables', '/choices', '/formulas'].includes(path)
   ) {
     compareNamed(before, after, path, changes);
     return;

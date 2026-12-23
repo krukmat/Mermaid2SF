@@ -244,6 +244,23 @@ function parseChoices(root: XmlNode): FlowDSL['choices'] {
   return choices.length > 0 ? choices : undefined;
 }
 
+function parseFormulas(root: XmlNode): FlowDSL['formulas'] {
+  const formulas = xmlChildren(root, 'formulas').map((node) => {
+    const dataType = xmlChildText(node, 'dataType');
+    const scale = xmlChildText(node, 'scale');
+    return {
+      name: xmlChildText(node, 'name') || '',
+      ...(dataType !== undefined
+        ? { dataType: dataType as NonNullable<FlowDSL['formulas']>[number]['dataType'] }
+        : {}),
+      // Do not trim, parse, evaluate, or normalize the expression text.
+      expression: xmlChild(node, 'expression')?.text ?? '',
+      ...(scale !== undefined ? { scale: /^\d+$/.test(scale) ? Number(scale) : NaN } : {}),
+    };
+  });
+  return formulas.length > 0 ? formulas : undefined;
+}
+
 function parseInputAssignments(node: XmlNode): Record<string, FlowValue> {
   const fields: Record<string, FlowValue> = {};
   for (const assignment of xmlChildren(node, 'inputAssignments')) {
@@ -494,6 +511,7 @@ export function parseFlowXmlText(text: string, flowName = 'Flow'): FlowDSL {
     schedule: parseSchedule(startNode, kind),
     platformEvent: parsePlatformEvent(startNode, kind),
     choices: parseChoices(root),
+    formulas: parseFormulas(root),
     startElement: 'Start',
     variables: variables.length > 0 ? variables : undefined,
     elements,

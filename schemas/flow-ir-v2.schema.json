@@ -16,6 +16,7 @@
     "schedule": { "$ref": "#/definitions/ScheduleTrigger" },
     "platformEvent": { "$ref": "#/definitions/PlatformEventTrigger" },
     "choices": { "type": "array", "items": { "$ref": "#/definitions/FlowChoice" } },
+    "formulas": { "type": "array", "items": { "$ref": "#/definitions/FlowFormula" } },
     "startElement": { "type": "string", "minLength": 1 },
     "variables": {
       "type": "array",
@@ -28,6 +29,17 @@
     }
   },
   "definitions": {
+    "FlowFormula": {
+      "type": "object",
+      "required": ["name", "expression"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+        "dataType": { "enum": ["Boolean", "Currency", "Date", "DateTime", "Number", "String", "Time"] },
+        "expression": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "scale": { "type": "integer", "minimum": 0, "maximum": 2147483647 }
+      }
+    },
     "FlowKind": { "type": "string", "enum": ["Autolaunched", "RecordTriggered", "ScheduleTriggered", "PlatformEventTriggered", "Screen"] },
     "FlowValue": {
       "oneOf": [

@@ -218,9 +218,7 @@ mermaid-flow-compiler/
 
 ## Workflow for New Features / Fixes
 
-1. **Create Feature Branch**: Once a new feature is approved, create a feature branch as the first step
-   - Branch naming: `feature/<feature-name>` or `fix/<issue-name>`
-   - Example: `git checkout -b feature/web-visualizer`
+1. **Approved work**: Work directly on main for approved Mermaid2SF tasks. Create a dedicated branch only if requested or isolation is agreed.
 2. **Before Starting**: Check `mermaid-flow-compiler-architecture.md` to align with spec
 3. **Plan First** (if complex):
    - Identify which modules are affected
@@ -350,7 +348,7 @@ hardis:package:deploy --flow-folder force-app/main/default/flows
 - **Reportar bugs**: Reportar bugs o incidencias en el plan
 
 ### Commits & Pull Requests
-- **Before commit**: Antes de hacer commit y push, reportar el mensaje de commit (con detalle funcional del feature) en pantalla para evaluación y autorización
+- **Publication**: Una vez aprobado y validado el trabajo de Mermaid2SF, hacer commit y push directo a main sin solicitar autorización adicional por el mensaje de commit; reportar el SHA. Usar `[skip ci]` salvo petición explícita de CI. Nunca hacer force-push.
 - **Commit style**: Usar commits claros en presente (e.g., `feat: add decision outcome parsing`, `test: cover invalid edge labels`)
 - **Conventional Commits**: Preferir Conventional Commits para friendly changelogs
 - **PR requirements**: Incluir descripción concisa, issue/task vinculado, resultados de tests (`npm test` output), y sample CLI input/output si cambia comportamiento

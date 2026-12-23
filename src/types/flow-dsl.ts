@@ -217,6 +217,14 @@ export interface FlowChoice {
   value: FlowValueLike;
 }
 
+/** Opaque Salesforce formula resource; never evaluated by Mermaid2SF. */
+export interface FlowFormula {
+  name: string;
+  dataType?: 'Boolean' | 'Currency' | 'Date' | 'DateTime' | 'Number' | 'String' | 'Time';
+  expression: string;
+  scale?: number;
+}
+
 export interface FlowDSL {
   version: number;
   flowApiName: string;
@@ -229,6 +237,7 @@ export interface FlowDSL {
   schedule?: ScheduleTriggerConfig;
   platformEvent?: PlatformEventTriggerConfig;
   choices?: FlowChoice[];
+  formulas?: FlowFormula[];
   startElement: string;
   variables?: FlowVariable[];
   elements: FlowElement[];
@@ -242,6 +251,7 @@ export interface FlowBuildOptions {
   schedule?: ScheduleTriggerConfig;
   platformEvent?: PlatformEventTriggerConfig;
   choices?: FlowChoice[];
+  formulas?: FlowFormula[];
   variables?: FlowVariable[];
 }
 

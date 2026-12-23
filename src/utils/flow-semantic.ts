@@ -228,6 +228,14 @@ export function flowSemanticSnapshot(dsl: FlowDSL): unknown {
     choices: [...(dsl.choices || [])]
       .map((choice) => ({ ...choice, value: stableValue(choice.value) }))
       .sort((a, b) => a.name.localeCompare(b.name)),
+    formulas: [...(dsl.formulas || [])]
+      .map((formula) => ({
+        name: formula.name,
+        dataType: formula.dataType ?? 'Number',
+        expression: formula.expression,
+        scale: formula.scale,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
     variables: resources,
     elements,
   });

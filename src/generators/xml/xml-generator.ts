@@ -32,7 +32,12 @@ export class XMLGenerator {
     };
 
     lines.push(
-      ...this.headerGenerator.generate(dsl, context.escapeXml, this.generateChoices(dsl, context)),
+      ...this.headerGenerator.generate(
+        dsl,
+        context.escapeXml,
+        this.generateChoices(dsl, context),
+        this.generateFormulas(dsl, context),
+      ),
     );
     // Match the supported XML fixture layout. Element definitions are independent;
     // execution order is expressed by connectors and ordered Decision rules.
@@ -58,6 +63,21 @@ export class XMLGenerator {
     lines.push(...this.generateVariables(dsl, context));
     lines.push(...this.footerGenerator.generate(dsl));
     return lines.join('\n');
+  }
+
+  private generateFormulas(dsl: FlowDSL, context: XMLGeneratorContext): string[] {
+    const lines: string[] = [];
+    // Preserve declaration order for source reconstruction; comparisons use names.
+    for (const formula of dsl.formulas || []) {
+      lines.push('    <formulas>');
+      lines.push(`        <name>${context.escapeXml(formula.name)}</name>`);
+      if (formula.dataType !== undefined)
+        lines.push(`        <dataType>${context.escapeXml(formula.dataType)}</dataType>`);
+      lines.push(`        <expression>${context.escapeXml(formula.expression)}</expression>`);
+      if (formula.scale !== undefined) lines.push(`        <scale>${formula.scale}</scale>`);
+      lines.push('    </formulas>');
+    }
+    return lines;
   }
 
   private generateChoices(dsl: FlowDSL, context: XMLGeneratorContext): string[] {

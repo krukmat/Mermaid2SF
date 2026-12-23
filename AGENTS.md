@@ -27,7 +27,7 @@
 
 ## Commit & Pull Request Guidelines
 
-- Use Conventional Commits (e.g., `feat: add flow connector mapping`), ≤72 chars en el título y usa scopes cuando proceda. Before committing/pushing, display the planned commit message for approval.
+- Use Conventional Commits (e.g., `feat: add flow connector mapping`), ≤72 chars en el título y usa scopes cuando proceda. For approved Mermaid2SF work, commit and push directly to main after direct validation without a separate commit-message approval; report the resulting SHA. Use [skip ci] unless the user explicitly requests CI. Never force-push.
 - PRs/reportes: incluye resumen, issue/task, directorios afectados, resultados QA/tests (logs, cobertura) y sample CLI input/output; keep diffs focused. Update `README.md` for any new flag, feature, or workflow change.
 
 ## Agent Working Protocol (read every session)
@@ -39,10 +39,10 @@
 - Keep this guide aligned with `CLAUDE.md`; incorporate any new prompts. If no tasks are open, scan docs for content that should move into `README.md`.
 - New features must be documented in `README.md`. Remove non-README generated docs when closing work to avoid clutter.
 - For every phase or sprint that requires planning, create a dedicated doc named after the sprint/phase; when the project/branch is closed, those planning docs must be deleted (keep only README).
-- At the start of any new development project, create and work on a dedicated branch.
+- For approved Mermaid2SF tasks, work directly on main; create a dedicated branch only when the user requests it or when isolation is explicitly agreed.
 - Always pair development work with a documented plan that lists the tasks needed for the objective; cuando algún rol solicite un plan, genera un artefacto Markdown (e.g., en `docs/planning/`) además del resumen en chat.
 - Follow software engineering principles such as DRY, TDD, KISS, and optimize token usage. Prefer referencing existentes outputs/docs en vez de repetir texto extenso y evita mocks salvo dependencias externas imposibles de testear.
 - Al cerrar un proyecto:
-- 1.  Genera y completa el Pull Request correspondiente (incluye resúmenes/tests).
+- 1.  Si se utilizó una rama separada, genera y completa el Pull Request correspondiente (incluye resúmenes/tests). No se requiere PR para cambios autorizados directamente en main.
 - 2.  Al aprobarse, elimina el branch local y, si procede, el remoto.
 - 3.  Cambia de nuevo a `master` o `main` en el entorno antes de continuar.

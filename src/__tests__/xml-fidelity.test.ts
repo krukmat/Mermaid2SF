@@ -1,7 +1,7 @@
 import { xmlFidelityDifferences } from '../utils/xml-fidelity';
 
 describe('XML fidelity audit', () => {
-  it('finds discarded metadata including a complete unsupported formula', () => {
+  it('finds discarded metadata including a complete resource node', () => {
     expect(
       xmlFidelityDifferences(
         '<Flow><formulas><name>Score</name><expression>1</expression></formulas></Flow>',

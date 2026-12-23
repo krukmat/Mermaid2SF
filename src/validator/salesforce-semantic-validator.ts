@@ -212,6 +212,21 @@ export class SalesforceSemanticValidator {
       }
     }
 
+    for (const formula of dsl.formulas || []) {
+      if (resources.has(formula.name) || elements.has(formula.name)) {
+        this.error(errors, 'M2SF-SF-042', `Duplicate formula resource name "${formula.name}".`);
+      }
+      const dataType = formula.dataType ?? 'Number';
+      if (formula.scale !== undefined && dataType !== 'Number' && dataType !== 'Currency') {
+        this.error(
+          errors,
+          'M2SF-SF-043',
+          'Formula scale is limited to Number or Currency resources.',
+        );
+      }
+      resources.add(formula.name);
+    }
+
     const check = (value: FlowValueLike, element: FlowElement) => {
       const normalized = normalizeFlowValue(value);
       if (normalized.kind !== 'reference') return;

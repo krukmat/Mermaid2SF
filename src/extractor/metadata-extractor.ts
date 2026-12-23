@@ -1,4 +1,5 @@
 import { MermaidNode } from '../types/mermaid';
+import { FlowFormula } from '../types/flow-dsl';
 import { ElementType, ExtractedMetadata } from '../types';
 
 export class MetadataExtractor {
@@ -110,8 +111,23 @@ export class MetadataExtractor {
     const filters: any[] = [];
     const variables: any[] = [];
     const choices: any[] = [];
+    const formulas: FlowFormula[] = [];
 
     for (const line of this.lines(label).slice(1)) {
+      if (/^formula:/i.test(line)) {
+        const match = line.match(
+          /^formula:\s*([A-Za-z][A-Za-z0-9_]*)\s+([A-Za-z]+|-)\s*(?:scale=(\d+)\s*)?=\s*(.*)$/i,
+        );
+        if (!match) throw new Error('Invalid formula resource declaration');
+        const [, name, dataType, scale, expression] = match;
+        formulas.push({
+          name,
+          ...(dataType !== '-' ? { dataType: dataType as FlowFormula['dataType'] } : {}),
+          expression: decodeURIComponent(expression),
+          ...(scale !== undefined ? { scale: Number(scale) } : {}),
+        });
+        continue;
+      }
       const explicitLabel = line.match(/^flow-label:\s*(.*)$/i);
       if (explicitLabel) {
         if (flowLabel !== undefined) throw new Error('Duplicate flow label');
@@ -218,6 +234,7 @@ export class MetadataExtractor {
       platformEvent,
       variables,
       choices,
+      ...(formulas.length ? { formulas } : {}),
     };
   }
 

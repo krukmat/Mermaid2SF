@@ -49,6 +49,7 @@ export class IntermediateModelBuilder {
       schedule: options.schedule || startMetadata.schedule,
       platformEvent: options.platformEvent || startMetadata.platformEvent,
       choices: (options.choices || startMetadata.choices || []).map((choice: any) => ({ ...choice, value: normalizeFlowValue(choice.value) })),
+      formulas: options.formulas ?? startMetadata.formulas,
       startElement,
       variables: variables.length > 0 ? variables : undefined,
       elements,
