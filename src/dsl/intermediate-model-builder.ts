@@ -1,3 +1,4 @@
+import { orderedDecisionOutcomes } from '../utils/decision-order';
 import { MermaidGraph, MermaidEdge } from '../types/mermaid';
 import {
   FlowDSL,
@@ -134,12 +135,7 @@ export class IntermediateModelBuilder {
   }
 
   private buildOutcomes(edges: MermaidEdge[]): DecisionOutcome[] {
-    const outcomes = edges.map((edge) => this.buildOutcome(edge));
-    return outcomes.sort((a, b) => {
-      if (a.isDefault && !b.isDefault) return 1;
-      if (!a.isDefault && b.isDefault) return -1;
-      return a.name.localeCompare(b.name);
-    });
+    return orderedDecisionOutcomes(edges.map((edge) => this.buildOutcome(edge)));
   }
 
   private buildOutcome(edge: MermaidEdge): DecisionOutcome {

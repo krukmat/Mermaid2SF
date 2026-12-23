@@ -111,6 +111,10 @@ Authoring/Parser
 
 Prioritized post-hardening work is documented in `docs/planning/post-hardening-backlog.md`.
 
+### M6-P0–P3 — Standalone Flow engineering and verification — P0–P3 review
+
+Mermaid2SF owns the independent, consumer-neutral FlowIR verification and comparison contract. Fenix and other integrations are optional adapters, not requirements or acceptance dependencies. See [`docs/planning/m6-semantic-verifier.md`](docs/planning/m6-semantic-verifier.md) for tasks, boundaries and acceptance criteria. P0 ([#5](https://github.com/krukmat/Mermaid2SF/issues/5)), P1 semantic comparison, and P2 standalone CLI are implemented; P3 direct build and regression validation completed. Direct validation is complete; definitive acceptance remains pending. No CI or Orchestrator required.
+
 ## Release definition
 
 ### What can be claimed now

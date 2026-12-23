@@ -1,3 +1,4 @@
+import { orderedDecisionOutcomes } from '../utils/decision-order';
 import {
   FlowCondition,
   FlowDSL,
@@ -241,7 +242,7 @@ export class MermaidGenerator {
 
   private renderEdges(element: FlowElement): string[] {
     if (element.type === 'Decision') {
-      return element.outcomes.map((outcome) => {
+      return orderedDecisionOutcomes(element.outcomes).map((outcome) => {
         if (outcome.isDefault) return `    ${element.id} -->|${this.escapeEdgeLabel(`${outcome.name} default`)}| ${outcome.next}`;
 
         const conditions = outcome.conditions || [];

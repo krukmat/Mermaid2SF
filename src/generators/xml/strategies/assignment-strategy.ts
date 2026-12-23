@@ -12,7 +12,7 @@ export class AssignmentStrategy implements ElementStrategy<AssignmentElement> {
     lines.push('        <locationX>0</locationX>');
     lines.push('        <locationY>0</locationY>');
 
-    for (const assignment of [...element.assignments].sort((a, b) => a.variable.localeCompare(b.variable))) {
+    for (const assignment of element.assignments) {
       lines.push('        <assignmentItems>');
       lines.push(`            <assignToReference>${context.escapeXml(assignment.variable)}</assignToReference>`);
       lines.push('            <operator>Assign</operator>');

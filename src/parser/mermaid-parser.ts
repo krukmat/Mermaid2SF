@@ -114,11 +114,8 @@ export class MermaidParser {
       }
     }
 
-    // Sort edges for deterministic output (by from, then to)
-    return edges.sort((a, b) => {
-      if (a.from !== b.from) return a.from.localeCompare(b.from);
-      return a.to.localeCompare(b.to);
-    });
+    // Group by source, preserving declaration order within each source (Decision priority).
+    return edges.sort((a, b) => a.from.localeCompare(b.from));
   }
 
   private detectArrowType(arrow: string): ArrowType {

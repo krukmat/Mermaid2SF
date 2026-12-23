@@ -5,7 +5,7 @@
 
 > **Salesforce Flow-as-Code with Mermaid as the human-friendly visual layer.**
 
-Mermaid2SF is a bidirectional compiler experiment for Salesforce Flow. It turns a constrained Mermaid diagram into a canonical Flow model, validates Salesforce semantics, generates Flow metadata, and can reverse supported Salesforce XML back into Mermaid.
+Mermaid2SF is a standalone Salesforce Flow-as-Code toolkit for converting, verifying and comparing Flows. It turns constrained Mermaid diagrams into a canonical Flow model, validates the represented Salesforce semantics, generates Flow XML metadata, and can reverse supported Salesforce XML back into Mermaid.
 
 The core contract is:
 
@@ -17,6 +17,14 @@ Salesforce Flow XML ⇄ FlowIR v2 ⇄ Mermaid
 
 > [!IMPORTANT]
 > Mermaid2SF is a correctness-hardened **PoC with a documented guaranteed subset**, not a universal Salesforce Flow compiler. Exact fidelity boundaries are defined in [SUPPORTED_FEATURES.md](SUPPORTED_FEATURES.md).
+
+## What can you do with it?
+
+- **Author and convert**: turn Mermaid diagrams into Salesforce Flow metadata, or reverse existing Flow XML into a readable diagram.
+- **Verify**: check a Flow artifact for static model errors and identify source information that the conversion cannot preserve.
+- **Compare**: review changes between Flow versions, even across XML, Mermaid and FlowIR JSON, distinguishing semantic changes from graphical layout changes.
+
+The [standalone verification CLI and library](#standalone-artifact-verification-and-comparison) work with files on your machine, without a Salesforce connection or any external application. They complement, rather than replace, Salesforce deployment and runtime validation.
 
 ## What is already working
 
@@ -392,6 +400,66 @@ Start here depending on what you need:
 - [Wave 5 proof](docs/WAVE5_PLATFORM_EVENT_TRIGGERED_PROOF.md)
 - [Wave 6 proof](docs/WAVE6_SCREEN_FLOW_PROOF.md)
 
+## Standalone artifact verification and comparison
+
+Use `verify` to determine whether an artifact can be represented faithfully and passes the static checks. Use `compare` before accepting a revised Flow to identify changes to represented behavior, even when the file formats differ.
+
+```mermaid
+flowchart LR
+    A["Original Flow"] --> V["Verify both inputs"]
+    B["Revised Flow"] --> V
+    V --> D["Compare FlowIR semantics"]
+    D --> R["Equivalent, different, or inconclusive"]
+```
+
+The TypeScript verification core runs offline and independently of consumers, agents, CI providers, and web adapters. It accepts Salesforce Flow XML, constrained Mermaid, and FlowIR v2 JSON. Build once, then call the core directly:
+
+```js
+const { readFileSync } = require('fs');
+const { verifyFlowArtifact } = require('./dist/verification');
+const result = verifyFlowArtifact({
+  format: 'salesforce_flow_xml',
+  name: 'Golden_Autolaunched_Rich',
+  content: readFileSync('test/fixtures/Golden_Autolaunched_Rich.flow-meta.xml', 'utf8'),
+});
+console.log(JSON.stringify(result, null, 2));
+```
+
+The versioned report separates two independent axes:
+
+- `validity.status`: `valid`, `invalid`, or `unverified` for the represented FlowIR static checks. A valid model can still have lost source information.
+- `fidelity.status`: `complete_within_scope`, `partial`, or `unverified` for source reconstruction. Exact canonical reconstruction is a narrow representation-level claim, not proof of Flow execution, business behavior, or Salesforce-org deploy compatibility. XML structural discrepancies are reported with paths; known node coordinates are reported as presentation-only discrepancies. XML whitespace between tags and layout coordinates may be normalized when reconstruction otherwise matches. Mermaid that differs from canonical reconstruction remains unverified. FlowIR is checked through reconstruction and preserves unknown keys for discrepancy detection. Unrecognized or experimental features (such as Loop, Wait and Fault) cannot receive complete fidelity merely because reconstruction matches. Noncanonical formatting can also make evidence inconclusive.
+
+Diagnostics identify source, stage, severity, code, and path or model element when available. They do not include original field values in reconstruction discrepancies; the raw model is not embedded in the verification report. Existing web/consumer adapters do not yet use this independent result contract; do not infer their fidelity from this API.
+
+Use the standalone CLI after `npm run build`:
+
+```bash
+node dist/cli/index.js verify --input MyFlow.flow-meta.xml --json
+node dist/cli/index.js compare --before original.flow-meta.xml --after revised.flow-meta.xml --name MyFlow --json
+```
+
+For a reproducible check on a fixture included in the repository:
+
+```bash
+node dist/cli/index.js verify --input test/fixtures/Golden_Autolaunched_Rich.flow-meta.xml
+```
+
+Observed result: static validity is `valid`, but fidelity is `partial` (exit 2). The report identifies a decision rule label changed during reconstruction, at `/Flow/decisions[1]/rules[1]/label[1]`. This is intentional: passing static validation alone does not establish source fidelity.
+
+Files ending in `.xml`, `.mmd` / `.mermaid`, and `.json` are detected automatically; override with `--format` (verify) or `--before-format` / `--after-format` (compare) using `salesforce_flow_xml`, `mermaid` or `flowir_v2`. Supply a shared logical name for renamed or cross-format files. Omit `--json` for concise human-readable results. The library also exposes `compareFlowArtifacts(before, after)` from `dist/verification`.
+
+Comparison reports paths of added, removed and changed semantic properties. Independent named element/variable/choice ordering and graphical coordinates are not semantic changes; decision rule and assignment order are preserved. Results are `equivalent_within_scope`, `different`, or `inconclusive`. A confirmed difference can be reported with incomplete source fidelity, in which case `exhaustiveWithinScope` is false. Matching representations with unverified source information are inconclusive, not equivalent.
+
+| Exit code | Verify | Compare |
+| --- | --- | --- |
+| 0 | Valid with complete fidelity within scope | Equivalent within scope |
+| 1 | Invalid | Different |
+| 2 | Partial/unverified | Inconclusive |
+| 3 | Input or operational error | Input or operational error |
+
+Malformed command-line options are handled separately by Commander. No Salesforce credentials, runtime, orchestrator, CI service, or external consumer are needed for these static checks.
+
 ## Current boundaries
 
 The following remain outside the guaranteed round-trip contract:
@@ -418,7 +486,8 @@ src/
 ├── validator/    graph + Salesforce semantic validation
 ├── generators/   Salesforce XML / Mermaid / docs
 ├── reverse/      Salesforce XML import
-├── cli/          compile / decompile / lint / explain
+├── cli/          compile / decompile / lint / explain / verify / compare
+├── verification/ independent verification and comparison API
 └── utils/        semantic comparison and shared helpers
 
 examples/

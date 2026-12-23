@@ -1,3 +1,4 @@
+import { orderedDecisionOutcomes } from '../../../utils/decision-order';
 import { DecisionElement, parseConditionExpression } from '../../../types/flow-dsl';
 import { serializeFlowValueXml } from '../../../types/flow-value';
 import { ElementStrategy, XMLGeneratorContext } from './element-strategy';
@@ -12,13 +13,7 @@ export class DecisionStrategy implements ElementStrategy<DecisionElement> {
     lines.push('        <locationX>0</locationX>');
     lines.push('        <locationY>0</locationY>');
 
-    const sortedOutcomes = [...element.outcomes].sort((a, b) => {
-      if (a.isDefault && !b.isDefault) return 1;
-      if (!a.isDefault && b.isDefault) return -1;
-      return a.name.localeCompare(b.name);
-    });
-
-    for (const outcome of sortedOutcomes) {
+    for (const outcome of orderedDecisionOutcomes(element.outcomes)) {
       if (outcome.isDefault) {
         lines.push(...context.generateConnectorLines(outcome.next, 8, 'defaultConnector'));
         lines.push(`        <defaultConnectorLabel>${context.escapeXml(outcome.name)}</defaultConnectorLabel>`);
